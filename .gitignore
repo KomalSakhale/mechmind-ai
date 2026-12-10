@@ -1,0 +1,23 @@
+# Virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Secrets
+.env
+
+# Datasets and trained models (recreated by our scripts)
+/data/
+/models/
+
+# MLflow and local databases
+mlruns/
+mlartifacts/
+*.db
+
+# Logs
+*.log
