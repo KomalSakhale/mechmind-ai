@@ -21,3 +21,8 @@ mlartifacts/
 
 # Logs
 *.log
+
+
+# Generated reports and charts (recreate with scripts/)
+/reports/
+
