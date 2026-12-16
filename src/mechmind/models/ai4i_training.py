@@ -6,6 +6,7 @@ from sklearn.metrics import f1_score, make_scorer, precision_score, recall_score
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestClassifier
+from xgboost import XGBClassifier
 from mechmind.features.ai4i import INPUT_COLUMNS, build_preprocessor
 
 RANDOM_SEED = 42
@@ -27,7 +28,20 @@ def make_model(name: str) -> Pipeline:
     if name == "logistic_regression":
         classifier = LogisticRegression(max_iter=1000, random_state=RANDOM_SEED)
     elif name == "random_forest":
-        classifier = RandomForestClassifier(n_estimators=100, random_state=RANDOM_SEED)
+        classifier = RandomForestClassifier(
+            n_estimators=300,      # number of trees
+            n_jobs=-1,             # use every CPU core
+            random_state=RANDOM_SEED,
+        )
+    elif name == "xgboost":
+        classifier = XGBClassifier(
+            n_estimators=300,      # number of boosting rounds (trees)
+            learning_rate=0.1,     # how much each new tree corrects the last
+            max_depth=4,           # how many questions each tree may ask
+            eval_metric="aucpr",   # track PR-AUC while training
+            n_jobs=-1,
+            random_state=RANDOM_SEED,
+        )
     else:
         raise ValueError(f"Unknown model name: {name!r}")
 

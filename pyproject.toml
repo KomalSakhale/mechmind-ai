@@ -13,6 +13,7 @@ dependencies = [
     "matplotlib",
     "scikit-learn",
     "mlflow",
+    "xgboost",
 ]
 
 [project.optional-dependencies]
@@ -23,3 +24,4 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
