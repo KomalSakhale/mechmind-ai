@@ -12,6 +12,7 @@ dependencies = [
     "pandas",
     "matplotlib",
     "scikit-learn",
+    "mlflow",
 ]
 
 [project.optional-dependencies]
