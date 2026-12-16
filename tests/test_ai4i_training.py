@@ -9,11 +9,10 @@ def test_unknown_model_name_raises():
         make_model("magic_forest")
 
 
-def test_cross_validation_returns_all_metrics():
+@pytest.mark.parametrize("model_name", ["logistic_regression", "random_forest"])
+def test_cross_validation_returns_all_metrics(model_name):
     train = fake_machines(n=300)
-    metrics = cross_validate_model(make_model("logistic_regression"), train,
-                                   n_splits=3)
+    metrics = cross_validate_model(make_model(model_name), train, n_splits=3)
     for name in ["precision", "recall", "f1", "pr_auc", "roc_auc"]:
         assert 0.0 <= metrics[name] <= 1.0
         assert f"{name}_std" in metrics
-        
