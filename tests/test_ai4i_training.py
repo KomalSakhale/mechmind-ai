@@ -9,8 +9,8 @@ def test_unknown_model_name_raises():
         make_model("magic_forest")
 
 
-@pytest.mark.parametrize("model_name", ["logistic_regression", "random_forest",
-                                        "xgboost"])
+@pytest.mark.parametrize("model_name", ["published_rules", "logistic_regression",
+                                        "random_forest", "xgboost"])
 def test_cross_validation_returns_all_metrics(model_name):
     train = fake_machines(n=300)
     metrics = cross_validate_model(make_model(model_name), train, n_splits=3)

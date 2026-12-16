@@ -1,13 +1,15 @@
 """Build AI4I models and score them with cross-validation on training data."""
 
 import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score, make_scorer, precision_score, recall_score
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.pipeline import Pipeline
-from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
+
 from mechmind.features.ai4i import INPUT_COLUMNS, build_preprocessor
+from mechmind.models.ai4i_rules import PublishedRulesClassifier
 
 RANDOM_SEED = 42
 TARGET = "machine_failure"
@@ -25,6 +27,10 @@ CV_SCORING = {
 
 def make_model(name: str) -> Pipeline:
     """Preprocessing + classifier in one object, so they are always saved together."""
+    if name == "published_rules":
+        # The rules read raw sensor columns, so they skip the preprocessing
+        return Pipeline([("classifier", PublishedRulesClassifier())])
+
     if name == "logistic_regression":
         classifier = LogisticRegression(max_iter=1000, random_state=RANDOM_SEED)
     elif name == "random_forest":

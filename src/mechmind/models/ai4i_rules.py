@@ -1,6 +1,8 @@
 """Rule-based baseline: the failure rules published with the AI4I dataset."""
 
+import numpy as np
 import pandas as pd
+from sklearn.base import BaseEstimator, ClassifierMixin
 
 from mechmind.features.ai4i import add_physics_features
 
@@ -26,3 +28,22 @@ def predict_by_rules(df: pd.DataFrame) -> pd.Series:
     overstrain = x["strain_min_nm"] > x["type"].map(OSF_MAX_STRAIN)
 
     return (heat | power | overstrain).astype(int)
+
+
+class PublishedRulesClassifier(ClassifierMixin, BaseEstimator):
+    """The published rules wrapped as a scikit-learn model.
+
+    It learns nothing in fit(); wrapping it lets us score it with exactly the
+    same cross-validation folds and metrics as the real models.
+    """
+
+    def fit(self, X, y=None):
+        self.classes_ = np.array([0, 1])
+        return self
+
+    def predict(self, X):
+        return predict_by_rules(X).to_numpy()
+
+    def predict_proba(self, X):
+        failure = self.predict(X).astype(float)  # only 0 or 1: no ranking
+        return np.column_stack([1 - failure, failure])
