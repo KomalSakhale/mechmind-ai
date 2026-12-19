@@ -25,17 +25,26 @@ CV_SCORING = {
 }
 
 
-def make_model(name: str) -> Pipeline:
-    """Preprocessing + classifier in one object, so they are always saved together."""
+def make_model(name: str, failure_weight: float | None = None) -> Pipeline:
+    """Preprocessing + classifier in one object, so they are always saved together.
+
+    failure_weight: how much more a missed failure should cost than a false
+    alarm while training. None means every machine counts equally.
+    """
     if name == "published_rules":
         # The rules read raw sensor columns, so they skip the preprocessing
         return Pipeline([("classifier", PublishedRulesClassifier())])
 
+    # scikit-learn models take weights per class: {normal: 1, failure: weight}
+    class_weight = None if failure_weight is None else {0: 1, 1: failure_weight}
+
     if name == "logistic_regression":
-        classifier = LogisticRegression(max_iter=1000, random_state=RANDOM_SEED)
+        classifier = LogisticRegression(max_iter=1000, class_weight=class_weight,
+                                        random_state=RANDOM_SEED)
     elif name == "random_forest":
         classifier = RandomForestClassifier(
             n_estimators=300,      # number of trees
+            class_weight=class_weight,
             n_jobs=-1,             # use every CPU core
             random_state=RANDOM_SEED,
         )
@@ -44,6 +53,7 @@ def make_model(name: str) -> Pipeline:
             n_estimators=300,      # number of boosting rounds (trees)
             learning_rate=0.1,     # how much each new tree corrects the last
             max_depth=4,           # how many questions each tree may ask
+            scale_pos_weight=failure_weight or 1.0,  # XGBoost's name for it
             eval_metric="aucpr",   # track PR-AUC while training
             n_jobs=-1,
             random_state=RANDOM_SEED,
@@ -55,6 +65,12 @@ def make_model(name: str) -> Pipeline:
         ("preprocess", build_preprocessor()),
         ("classifier", classifier),
     ])
+
+
+def balanced_failure_weight(y) -> float:
+    """Normal machines per failure, e.g. about 28.5 for the AI4I training set."""
+    y = pd.Series(y)
+    return float((y == 0).sum() / (y == 1).sum())
 
 
 def cross_validate_model(model: Pipeline, train: pd.DataFrame,
